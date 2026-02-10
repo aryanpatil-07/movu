@@ -1,0 +1,5 @@
+{
+  "name": "Movu",
+  "description": "A consumer-friendly civic-tech application designed to reduce crowd chaos at public transit stops through virtual boarding slots, demand smoothing, and live capacity tracking.",
+  "requestFramePermissions": []
+}
