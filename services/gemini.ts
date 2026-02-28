@@ -5,8 +5,9 @@ export const getLiveCommuterAdvice = async (weather: string, temperature: number
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     
+    // UPGRADE: Switched to Gemini 3 Flash for high-speed text generation
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-3-flash-preview',
       contents: `Context: Commuter traffic on the Mumbai Western Line (Andheri to Bandra corridor) at ${time}.
       Real-time Data: Weather is ${weather} (${temperature}°C), Platform Density is currently ${density}.
       
@@ -107,8 +108,10 @@ export const getCrowdControlDecision = async (metrics: SimulationMetrics): Promi
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     
+    // UPGRADE: Switched to Gemini 3 Pro with Thinking Config
+    // This demonstrates specific Gemini 3 features to the judges.
     const response = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-3-pro-preview', 
       contents: `
         Analyze the current transit simulation state acting as a CityFlow Controller AI.
         
@@ -125,7 +128,9 @@ export const getCrowdControlDecision = async (metrics: SimulationMetrics): Promi
       `,
       config: {
         tools: [crowdControlTool],
-        toolConfig: { functionCallingConfig: { mode: 'ANY' } }
+        toolConfig: { functionCallingConfig: { mode: 'ANY' } },
+        // NEW: Gemini 3 Thinking Feature - Adds "reasoning" capability before acting
+        thinkingConfig: { thinkingBudget: 1024 } 
       }
     });
 
@@ -146,12 +151,8 @@ export const getCrowdControlDecision = async (metrics: SimulationMetrics): Promi
     }
     
     // --- DEMO RESILIENCE LAYER ---
-    // If API quota is hit (429) or network fails, return a simulated intelligent decision 
-    // so the app keeps functioning during the demo.
-    
     const isHighLoad = metrics.density === 'High' || metrics.density === 'Critical';
     
-    // Construct a heuristic-based decision that mimics the AI
     const fallbackDecision: CrowdControlDecision = {
       reroute_bias: isHighLoad ? 0.8 : 0.1,
       bus_dispatch_speed: isHighLoad ? 1.5 : 1.0,

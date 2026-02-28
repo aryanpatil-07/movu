@@ -17,16 +17,18 @@ export const CommuterApp: React.FC<CommuterAppProps> = ({ onTicketBooked }) => {
   const [selectedRoute, setSelectedRoute] = useState<BusRoute | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [animatingPoints, setAnimatingPoints] = useState(false);
+  const [userPoints, setUserPoints] = useState(2450);
 
   const handleBook = (route: BusRoute) => {
     // Simulate booking process
+    const incentive = route.crowdLevel === 'Critical' ? 100 : route.crowdLevel === 'High' ? 50 : 10;
     const newTicket: Ticket = {
       id: `TCK-${Math.floor(Math.random() * 10000)}`,
       routeId: route.id,
       slotNumber: `A-${Math.floor(Math.random() * 20) + 1}`,
       timestamp: Date.now(),
       status: 'Active',
-      incentivePoints: route.crowdLevel === 'High' ? 50 : 10,
+      incentivePoints: incentive,
     };
     
     setTicket(newTicket);
@@ -36,7 +38,10 @@ export const CommuterApp: React.FC<CommuterAppProps> = ({ onTicketBooked }) => {
 
     // Trigger incentive animation
     setAnimatingPoints(true);
-    setTimeout(() => setAnimatingPoints(false), 3000);
+    setTimeout(() => {
+      setAnimatingPoints(false);
+      setUserPoints(prev => prev + incentive);
+    }, 3000);
   };
 
   return (
@@ -51,12 +56,12 @@ export const CommuterApp: React.FC<CommuterAppProps> = ({ onTicketBooked }) => {
         </div>
         <div className="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
           <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-          <span className="font-mono font-bold text-sm">2,450</span>
+          <span className="font-mono font-bold text-sm">{userPoints.toLocaleString()}</span>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto p-4 space-y-6">
+      <main className="flex-1 overflow-y-auto p-6 space-y-8">
         
         {/* Points Animation Overlay */}
         <AnimatePresence>
@@ -77,17 +82,20 @@ export const CommuterApp: React.FC<CommuterAppProps> = ({ onTicketBooked }) => {
         </AnimatePresence>
 
         {activeTab === 'routes' && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-slate-200">Nearby Routes</h2>
+          <div className="space-y-6">
+            <h2 className="text-xl font-bold text-slate-200 px-1">Nearby Routes</h2>
             
-            {MOCK_ROUTES.map((route) => (
+            <div className="space-y-5">
+            {MOCK_ROUTES.map((route) => {
+              const incentive = route.crowdLevel === 'Critical' ? 100 : route.crowdLevel === 'High' ? 50 : 10;
+              return (
               <MotionDiv 
                 key={route.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <GlassCard className="group relative" hoverEffect>
+                <GlassCard className="group relative bg-gradient-to-br from-slate-800/80 to-slate-900/40 border-t border-l border-white/5" hoverEffect>
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-xl ${route.color} flex items-center justify-center text-white font-bold shadow-lg`}>
@@ -113,7 +121,7 @@ export const CommuterApp: React.FC<CommuterAppProps> = ({ onTicketBooked }) => {
                     <div className="flex justify-between text-xs text-slate-400">
                       <span>Load</span>
                       <span className={route.crowdLevel === 'Critical' ? 'text-rose-400' : 'text-teal-400'}>
-                        {Math.floor((route.currentLoad / route.capacity) * 100)}%
+                        {route.capacity > 0 ? Math.floor((route.currentLoad / route.capacity) * 100) : 0}%
                       </span>
                     </div>
                     <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
@@ -122,35 +130,32 @@ export const CommuterApp: React.FC<CommuterAppProps> = ({ onTicketBooked }) => {
                           route.crowdLevel === 'Critical' ? 'bg-rose-500' : 
                           route.crowdLevel === 'High' ? 'bg-orange-400' : 'bg-teal-500'
                         }`}
-                        style={{ width: `${(route.currentLoad / route.capacity) * 100}%` }}
+                        style={{ width: `${route.capacity > 0 ? (route.currentLoad / route.capacity) * 100 : 0}%` }}
                       />
                     </div>
                   </div>
 
                   {/* Actions */}
-                  <div className="flex gap-2">
-                    {route.crowdLevel === 'High' || route.crowdLevel === 'Critical' ? (
-                      <div className="w-full">
-                        <Button 
-                          fullWidth 
-                          variant="secondary"
-                          onClick={() => handleBook(route)}
-                        >
-                          Book Slot (+50 pts)
-                        </Button>
-                        <p className="text-[10px] text-center mt-2 text-indigo-300">
-                          *Smooth the curve! Book a slot to guarantee entry.
-                        </p>
-                      </div>
-                    ) : (
-                      <Button fullWidth onClick={() => handleBook(route)}>
-                        Book Slot
-                      </Button>
+                  <div className="flex flex-col gap-2">
+                    <Button 
+                      fullWidth 
+                      variant={route.crowdLevel === 'Critical' || route.crowdLevel === 'High' ? 'secondary' : 'primary'}
+                      onClick={() => handleBook(route)}
+                    >
+                      <Star className="w-4 h-4 mr-2 text-yellow-400 fill-yellow-400" />
+                      Book Slot (+{incentive} pts)
+                    </Button>
+                    {(route.crowdLevel === 'High' || route.crowdLevel === 'Critical') && (
+                      <p className="text-[10px] text-center text-indigo-300">
+                        *Smooth the curve! Book a slot to guarantee entry.
+                      </p>
                     )}
                   </div>
                 </GlassCard>
               </MotionDiv>
-            ))}
+              );
+            })}
+            </div>
           </div>
         )}
 

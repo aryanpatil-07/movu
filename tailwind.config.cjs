@@ -16,8 +16,8 @@ module.exports = {
       colors: {
         // Base Backgrounds (Cool Undertones)
         midnight: {
-          950: '#05070A', // Deepest background
-          900: '#0B0F15', // Main app background
+          950: '#030406', // Deepest background - Darker than 900
+          900: '#0B0F15', // Main app background / Navbar
           800: '#151B26', // Card surface
           700: '#1E2532', // Hover states
         },

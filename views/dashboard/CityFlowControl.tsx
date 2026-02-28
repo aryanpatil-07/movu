@@ -183,7 +183,7 @@ export const CityFlowControl: React.FC = () => {
         
         {/* Left Control Panel */}
         <div className="col-span-12 lg:col-span-3 space-y-4">
-          <GlassCard className="space-y-6 bg-midnight-900/60">
+          <GlassCard className="space-y-6 bg-gradient-to-br from-midnight-900/80 to-midnight-800/40 border-t border-l border-white/5">
             <h3 className="text-steel-400 text-xs font-bold uppercase tracking-widest">Parameters</h3>
             
             {/* Weather Control */}
@@ -257,7 +257,7 @@ export const CityFlowControl: React.FC = () => {
 
         {/* Main Map Visualization */}
         <div className="col-span-12 lg:col-span-6 relative">
-          <GlassCard className="h-full min-h-[400px] p-0 overflow-hidden relative group border-0 bg-midnight-950 shadow-2xl">
+          <GlassCard className="h-full min-h-[400px] p-0 overflow-hidden relative group border-0 bg-gradient-to-br from-midnight-900/80 to-midnight-950/90 shadow-2xl">
              
              {/* 1. Map Background Grid - Radar Look */}
              <div className="absolute inset-0 z-0">
@@ -386,7 +386,7 @@ export const CityFlowControl: React.FC = () => {
 
         {/* Right Analytics Panel */}
         <div className="col-span-12 lg:col-span-3 flex flex-col gap-6">
-          <GlassCard className="flex-1 flex flex-col bg-midnight-900/60">
+          <GlassCard className="flex-1 flex flex-col bg-gradient-to-bl from-midnight-900/80 to-midnight-800/40 border-t border-r border-white/5">
              <h3 className="text-steel-400 text-xs font-bold uppercase tracking-widest mb-4">Capacity Forecast</h3>
              {/* Explicit pixel dimensions prevents Recharts width(-1) error */}
              <div className="w-full h-[200px]">
